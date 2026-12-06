@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ring Field · 孔环原场台</title><link rel="stylesheet" href="field.css"></head>
+<body>
+<header><div><p>孔带向场室</p><h1>Ring Field</h1></div><output id="origin"></output></header>
+<main>
+  <div class="columns">
+    <section class="card spectrum" aria-labelledby="map-title">
+      <div class="stripe"><h2 id="map-title">实边向场</h2><button id="native-png" class="light">下载原场图</button></div>
+      <div class="tools"><button id="use-quiet" class="light">Quiet plate</button><button id="use-loop" class="light">Laced plate</button><button id="use-work" class="light">Blank field</button></div>
+      <canvas id="field" width="670" height="420" aria-label="24条真实带方向边与无读值的中央孔"></canvas>
+      <div class="tools"><button id="read">逐读孔环下一边</button><button id="edge-csv" class="light">下载实有号边表</button></div>
+      <output id="reading" aria-live="polite"></output>
+      <ol id="edge-log" aria-label="当前原孔已实际读的有向边"></ol>
+    </section>
+    <section class="card" aria-labelledby="old-title">
+      <h2 id="old-title">旧局部检票</h2>
+      <canvas id="old" width="232" height="170" aria-label="16个原站的散度及8个实际原格的旋度"></canvas>
+      <button id="old-png" class="light">下载旧检票</button>
+      <div class="track">
+        <h3>按实器时去偏</h3>
+        <button id="prime">实在本盘施压底</button>
+        <div class="tools" id="clips"></div>
+        <label class="inline">选定实体夹档 <select id="gain"><option value="1">1/4</option><option value="2">1/2</option><option value="3">3/4</option><option value="4" selected>全档</option></select></label>
+        <form id="limits">
+          <label class="inline"><input type="checkbox" id="work"> 当前按工单操作</label>
+          <div class="bound"><label>总器时<input type="number" min="1" max="12" id="time" required></label><label>最大站差<input type="number" min="0" step="any" id="min-drift" required></label></div>
+          <label class="inline">保护原边<select id="guard"></select></label>
+          <button type="submit" class="light">更新工单</button>
+        </form>
+        <output id="summary" aria-live="polite"></output>
+        <ol id="changes" aria-label="已实际用过的补偿器"></ol>
+        <button id="seal">实封校正盘</button>
+        <p id="sealed"></p>
+      </div>
+    </section>
+  </div>
+  <div class="columns footer">
+    <section class="card" aria-labelledby="handoff"><h2 id="handoff">原盘交班</h2>
+      <div class="tools"><button id="store" class="light">保存在本台</button><button id="restore" class="light">重开本台</button><button id="export" class="light">下载真原档</button><label for="file" class="file">导入真原档</label><input id="file" type="file" accept=".json,application/json"></div>
+      <p id="message" aria-live="polite"></p>
+    </section>
+    <section class="card" aria-labelledby="receipts"><h2 id="receipts">独立复收台</h2><div id="fixtures" class="tools"></div>
+      <div id="fixture-work" hidden><h3 id="fixture-name"></h3><div class="tools"><button id="probe">实读本站下一边</button><button id="receipt" class="light">下载本站原证</button></div><output id="outcome"></output><ol id="outcomes"></ol></div>
+    </section>
+  </div>
+</main>
+<script type="module" src="src/app.mjs"></script>
+</body>
+</html>
