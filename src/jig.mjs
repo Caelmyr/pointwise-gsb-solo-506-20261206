@@ -33,8 +33,13 @@ export function readInner(jig) {
 }
 
 export function sealJig(jig) {
+  assertSealable(jig);
+  return {...jig,seal:`${jig.serial}/${jig.steps.map(({id,quarters})=>`${id}:${quarters}`).join('/')}`};
+}
+
+// 纯校验：原底已施、至少一夹、普通格实旋不变且真实孔环为 0，才可认作原封。
+export function assertSealable(jig) {
   if(!jig.primed||!jig.steps.length||period(jig.values)!==0||fieldCurls(jig.values).some(Boolean)) {
     throw new RangeError('原盘须实做合格补偿才可封。');
   }
-  return {...jig,seal:`${jig.serial}/${jig.steps.map(({id,quarters})=>`${id}:${quarters}`).join('/')}`};
 }

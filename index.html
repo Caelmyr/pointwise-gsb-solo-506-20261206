@@ -13,6 +13,28 @@
       <output id="reading" aria-live="polite"></output>
       <ol id="edge-log" aria-label="当前原孔已实际读的有向边"></ol>
     </section>
+    <section class="card" aria-labelledby="compare-title">
+      <h2 id="compare-title">双原盘对照与有证孔环判别</h2>
+      <div class="tools compare-slots">
+        <div class="slot"><h3>A 端</h3>
+          <div class="tools"><label class="file" for="plate-a">导入原档</label><input id="plate-a" type="file" accept=".json,application/json">
+          <button id="tour-a" class="light">实读下一环边</button></div>
+          <output id="plate-a-meta"></output><ol id="plate-a-tour"></ol>
+        </div>
+        <div class="slot"><h3>B 端</h3>
+          <div class="tools"><label class="file" for="plate-b">导入原档</label><input id="plate-b" type="file" accept=".json,application/json">
+          <button id="tour-b" class="light">实读下一环边</button></div>
+          <output id="plate-b-meta"></output><ol id="plate-b-tour"></ol>
+        </div>
+      </div>
+      <div class="tools">
+        <button id="run-compare" class="light">实边对照</button>
+        <button id="run-trace" class="light">边差与调和来源</button>
+      </div>
+      <output id="compare-out" aria-live="polite"></output>
+      <ol id="compare-rows"></ol>
+      <p class="note">中心孔没有普通格旋样本；局部旋 0 不能替代整圈有号证。判别只看实边值，不按盘名。</p>
+    </section>
     <section class="card" aria-labelledby="old-title">
       <h2 id="old-title">旧局部检票</h2>
       <canvas id="old" width="232" height="170" aria-label="16个原站的散度及8个实际原格的旋度"></canvas>
@@ -29,6 +51,13 @@
           <button type="submit" class="light">更新工单</button>
         </form>
         <output id="summary" aria-live="polite"></output>
+        <div class="plan">
+          <h3>续工单 · 完整非支配组</h3>
+          <div class="tools"><button id="plan" class="light">按现限制排真实工单</button></div>
+          <output id="plan-summary"></output>
+          <ol id="plan-frontier"></ol>
+          <output id="drift-map" class="clip-set"></output>
+        </div>
         <ol id="changes" aria-label="已实际用过的补偿器"></ol>
         <button id="seal">实封校正盘</button>
         <p id="sealed"></p>
@@ -41,7 +70,8 @@
       <p id="message" aria-live="polite"></p>
     </section>
     <section class="card" aria-labelledby="receipts"><h2 id="receipts">独立复收台</h2><div id="fixtures" class="tools"></div>
-      <div id="fixture-work" hidden><h3 id="fixture-name"></h3><div class="tools"><button id="probe">实读本站下一边</button><button id="receipt" class="light">下载本站原证</button></div><output id="outcome"></output><ol id="outcomes"></ol></div>
+      <div id="fixture-work" hidden><h3 id="fixture-name"></h3><div class="tools"><button id="probe">实读本站下一边</button><button id="receipt" class="light">下载本站原证</button><button id="edge-page" class="light">第一真边导至390像素新页</button></div><output id="outcome"></output><ol id="outcomes"></ol>
+        <div class="tools"><label class="file" for="evidence">重导有号原证</label><input id="evidence" type="file" accept=".json,application/json"></div><output id="evidence-out" aria-live="polite"></output></div>
     </section>
   </div>
 </main>

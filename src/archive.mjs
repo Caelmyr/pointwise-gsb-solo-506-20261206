@@ -2,8 +2,10 @@ import { change, newJig, prime, readInner, sealJig } from './jig.mjs';
 import { limits } from './order.mjs';
 import { mount, nextRead } from './receiver.mjs';
 
-export function pack({jig,sealed,order,work,trials,active}) {
-  return JSON.stringify({version:1,jig,sealed,order,work,trials,active});
+export const ARCHIVE_VERSION=2;
+
+export function pack({jig,sealed,order,work,trials,active,plates={}}) {
+  return JSON.stringify({version:ARCHIVE_VERSION,jig,sealed,order,work,trials,active,plates});
 }
 
 function restore(saved) {
@@ -15,9 +17,26 @@ function restore(saved) {
   return jig;
 }
 
+// 窄屏存开：对照端的来源原档与孔环真进度一起重放验证后才恢复。
+function restorePlates(plates) {
+  const out={};
+  for(const [slot,plate] of Object.entries(plates||{})) {
+    const state=reopen(plate.source);
+    const jig=state.jig;
+    if(jig.serial!==plate.serial||jig.key!==plate.key||JSON.stringify(jig.values)!==JSON.stringify(plate.values))
+      throw new RangeError('对照端来源原档与保存的实边不符。');
+    let walked=jig;
+    for(let i=0;i<plate.readings.length;i++)walked=readInner(walked);
+    if(JSON.stringify(walked.readings)!==JSON.stringify(plate.readings))
+      throw new RangeError('对照端孔环实读与原档重放不符。');
+    out[slot]={...plate,values:jig.values,readings:walked.readings};
+  }
+  return out;
+}
+
 export function reopen(text) {
   const raw=JSON.parse(text);
-  if(raw.version!==1||typeof raw.work!=='boolean')throw new RangeError('未知班档。');
+  if(![1,2].includes(raw.version)||typeof raw.work!=='boolean')throw new RangeError('未知班档。');
   const jig=restore(raw.jig), sealed=raw.sealed?sealJig(restore({...raw.sealed,seal:undefined})):null;
   if(sealed&&sealed.seal!==raw.sealed.seal)throw new RangeError('原封和真原盘不配。');
   const trials={};
@@ -28,5 +47,6 @@ export function reopen(text) {
     trials[key]=trial;
   }
   if(raw.active!==null&&!Object.hasOwn(trials,raw.active))throw new RangeError('无此实接收台。');
-  return {jig,sealed,order:limits(raw.order),work:raw.work,trials,active:raw.active};
+  const plates=raw.version===2?restorePlates(raw.plates):{};
+  return {jig,sealed,order:limits(raw.order),work:raw.work,trials,active:raw.active,plates};
 }
